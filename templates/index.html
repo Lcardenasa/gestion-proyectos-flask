@@ -1,0 +1,347 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión de Proyectos</title>
+<link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+    <div class="logo">🚀 PROYECTOS</div>
+
+    <div class="nav-title">PRINCIPAL</div>
+    <div class="nav-item active" data-view="registro" onclick="show('registro')">📌 Gestión de Proyectos</div>
+
+    <div class="nav-title">PLANEAMIENTO</div>
+    <div class="nav-item" data-view="cronograma" onclick="show('cronograma')">🗓️ Cronograma</div>
+    <div class="nav-item" data-view="documentos" onclick="show('documentos')">📁 Documentos</div>
+
+    <div class="nav-title">SEGUIMIENTO</div>
+    <div class="nav-item" data-view="presupuesto" onclick="show('presupuesto')">💵 Presupuesto</div>
+  </aside>
+
+  <main class="content">
+    <div class="topbar">
+      <div class="tabs">
+        <button class="tab active" data-view="registro" onclick="show('registro')">Gestión de Proyectos</button>
+        <button class="tab" data-view="cronograma" onclick="show('cronograma')">Cronograma</button>
+        <button class="tab" data-view="documentos" onclick="show('documentos')">Documentos</button>
+        <button class="tab" data-view="presupuesto" onclick="show('presupuesto')">Presupuesto</button>
+      </div>
+      <div>Luis Sanchez <span class="badge">LS</span></div>
+    </div>
+
+    <section class="main">
+      <div id="registro" class="view active">
+        <div class="header">
+          <div><h2>📌 Registro de Proyecto</h2><p>Registra y consulta proyectos.</p></div>
+          <button class="btn btn-primary" onclick="openModal('modal-proyecto')">+ Nuevo Proyecto</button>
+        </div>
+        <div class="card filtros-proyecto-card">
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Filtrar por Quarter</label>
+              <select id="filtro-q-proyectos" onchange="renderProyectos()">
+                <option value="">Todos los Q</option>
+                <option value="Q1">Q1 - Enero a Marzo</option>
+                <option value="Q2">Q2 - Abril a Junio</option>
+                <option value="Q3">Q3 - Julio a Septiembre</option>
+                <option value="Q4">Q4 - Octubre a Diciembre</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Año</label>
+              <select id="filtro-anio-proyectos" onchange="renderProyectos()">
+                <option value="">Todos los años</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="registro-kpis" class="grid-kpi"></div>
+        <div id="registro-kpis-extra" class="grid-kpi"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>OP</th><th>Proyecto</th><th>Cliente</th><th>Tipo Cliente</th><th>Tipo Proyecto</th><th>Moneda</th><th>Costo Est.</th><th>Precio sin IGV</th><th>Costo Total</th><th>Avance</th><th>Cierre</th><th>Acciones</th></tr></thead>
+            <tbody id="proyectos-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="cronograma" class="view">
+        <div class="header">
+          <div><h2>🗓️ Cronograma</h2><p>Crea cronogramas e importa actividades desde Excel/CSV.</p></div>
+          <button class="btn btn-primary" onclick="openModal('modal-cronograma')">+ Nuevo Cronograma</button>
+        </div>
+        <div class="split">
+          <div class="card">
+            <h3>📁 Cronogramas</h3><br>
+            <input id="cron-search" class="search-input" placeholder="Buscar OP, proyecto o cliente..." oninput="renderListaCronogramas()">
+            <br><br>
+            <div id="cron-list" class="list"></div>
+          </div>
+          <div class="card">
+            <h3 id="cron-title">📅 Cronograma</h3><p id="cron-sub" style="color:#64748b"></p>
+            <div class="import-box"><strong>📥 Importar Gantt</strong><br><small>Columnas: Item, Actividad, Responsable, Fecha Inicio, Fecha Fin, Avance, Dependencias.</small><br><br><input type="file" id="cron-file" accept=".xlsx,.csv"> <button class="btn btn-primary" onclick="importarCronograma()">Importar</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Item</th><th>Actividad</th><th>Responsable</th><th>Inicio</th><th>Fin</th><th>Avance</th><th>Dependencias</th><th>Línea de tiempo</th><th>Acciones</th></tr></thead><tbody id="cron-body"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="presupuesto" class="view">
+        <div class="header">
+          <div><h2>💵 Presupuesto</h2><p>Crea presupuestos por OP e importa partidas de costos.</p></div>
+          <button class="btn btn-primary" onclick="openModal('modal-presupuesto')">+ Nuevo Presupuesto</button>
+        </div>
+        <div class="split">
+          <div class="card"><h3>📁 Presupuestos</h3><br><div id="pres-list" class="list"></div></div>
+          <div class="card">
+            <h3 id="pres-title">💵 Presupuesto</h3><p id="pres-sub" style="color:#64748b"></p>
+            <div class="import-box"><strong>📥 Importar Presupuesto</strong><br><small>Columnas: Item, Categoría, Descripción, Proveedor, OC, Cantidad, Costo Estimado, Costo Real.</small><br><br><input type="file" id="pres-file" accept=".xlsx,.csv"> <button class="btn btn-primary" onclick="importarPresupuesto()">Importar</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Item</th><th>Categoría</th><th>Descripción</th><th>Proveedor</th><th>OC</th><th>Cantidad</th><th>Estimado</th><th>Real</th><th>Ahorro</th><th>Acciones</th></tr></thead><tbody id="pres-body"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div id="documentos" class="view">
+        <div class="header">
+          <div>
+            <h2>📁 Documentos OneDrive</h2>
+            <p>Selecciona una OP y visualiza su documentación por etapa.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-documento')">+ Nuevo Documento</button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="form-grid">
+            <div class="form-field">
+              <label>OP / Proyecto</label>
+              <select id="doc-filter-proyecto" onchange="cargarDocumentos()"></select>
+            </div>
+            <div class="form-field">
+              <label>Buscar documento</label>
+              <input id="doc-search" placeholder="Buscar por nombre, categoría, usuario o descripción..." oninput="renderDocumentos()">
+            </div>
+          </div>
+        </div>
+
+        <div id="documentos-kpis" class="grid-kpi"></div>
+
+        <div class="doc-stage-grid">
+          <div class="card doc-stage-card">
+            <h3>🧭 Concepción</h3>
+            <p>Documentos iniciales: alcance, propuesta, contrato y kickoff.</p>
+            <div id="doc-concepcion" class="doc-list-stage"></div>
+          </div>
+
+          <div class="card doc-stage-card">
+            <h3>📅 Planeamiento</h3>
+            <p>Plan de trabajo, cronograma, diseño, RACI, riesgos y planificación.</p>
+            <div id="doc-planeamiento" class="doc-list-stage"></div>
+          </div>
+
+          <div class="card doc-stage-card">
+            <h3>⚙️ Ejecución</h3>
+            <p>Documentos operativos: entregables, evidencias, avances y configuraciones.</p>
+            <div id="doc-ejecucion" class="doc-list-stage"></div>
+          </div>
+
+          <div class="card doc-stage-card">
+            <h3>✅ Cierre</h3>
+            <p>Actas, conformidades, factura final e informe de cierre.</p>
+            <div id="doc-cierre" class="doc-list-stage"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<div class="modal-back" id="modal-proyecto"><div class="modal"><div class="modal-head"><h2>🚀 Nuevo Proyecto</h2><button class="close" onclick="closeModal('modal-proyecto')">×</button></div><div class="modal-body"><div class="form-grid">
+<div class="form-field full"><label>Nombre del Proyecto</label><input id="p-nombre"></div>
+<div class="form-field"><label>Cliente</label><input id="p-cliente"></div><div class="form-field"><label>RUC</label><input id="p-ruc"></div>
+<div class="form-field"><label>Comercial</label><input id="p-comercial"></div><div class="form-field"><label>Número de OP</label><input id="p-op" placeholder="OP-0001"></div>
+<div class="form-field"><label>Tipo de Cliente</label><select id="p-tipo"><option>Privado</option><option>Gobierno</option></select></div>
+<div class="form-field"><label>Tipo de Proyecto</label><select id="p-tipo-proyecto">
+<option value="Compra/Venta">Compra/Venta</option>
+<option value="Proyecto">Proyecto</option>
+<option value="Proyecto + Soporte">Proyecto + Soporte</option>
+<option value="Soporte">Soporte</option>
+<option value="Alquiler">Alquiler</option>
+<option value="Consultoría">Consultoría</option>
+<option value="Migración">Migración</option>
+</select></div>
+<div class="form-field"><label>Moneda</label><select id="p-moneda"><option value="USD">USD</option><option value="PEN">PEN</option><option value="EUR">EUR</option></select></div>
+<div class="form-field"><label>Costo Estimado</label><input id="p-estimado" type="number" value="0"></div>
+<div class="form-field"><label>Precio sin IGV</label><input id="p-precio" type="number" value="0"></div>
+<div class="form-field"><label>Fecha de Asignación</label><input id="p-fecha" type="date"></div>
+<div class="form-field full"><label>Contacto</label><input id="p-contacto"></div>
+<div class="form-field full"><label>Descripción</label><textarea id="p-desc"></textarea></div>
+</div></div><div class="modal-foot"><button class="btn" onclick="closeModal('modal-proyecto')">Cancelar</button><button class="btn btn-primary" onclick="guardarProyecto()">Guardar Proyecto</button></div></div></div>
+
+<div class="modal-back" id="modal-cronograma"><div class="modal"><div class="modal-head"><h2>🗓️ Nuevo Cronograma</h2><button class="close" onclick="closeModal('modal-cronograma')">×</button></div><div class="modal-body"><div class="form-grid">
+<div class="form-field full"><label>Proyecto / OP</label><select id="cron-proyecto"></select></div>
+<div class="form-field full"><label>Nombre</label><input id="cron-nombre"></div>
+<div class="form-field full"><label>Descripción</label><textarea id="cron-desc"></textarea></div>
+</div></div><div class="modal-foot"><button class="btn" onclick="closeModal('modal-cronograma')">Cancelar</button><button class="btn btn-primary" onclick="crearCronograma()">Crear</button></div></div></div>
+
+<div class="modal-back" id="modal-presupuesto"><div class="modal"><div class="modal-head"><h2>💵 Nuevo Presupuesto</h2><button class="close" onclick="closeModal('modal-presupuesto')">×</button></div><div class="modal-body"><div class="form-grid">
+<div class="form-field full"><label>Proyecto / OP</label><select id="pres-proyecto"></select></div>
+<div class="form-field full"><label>Nombre</label><input id="pres-nombre"></div>
+<div class="form-field"><label>Moneda</label><select id="pres-moneda"><option value="USD">USD</option><option value="PEN">PEN</option><option value="EUR">EUR</option></select></div>
+<div class="form-field full"><label>Descripción</label><textarea id="pres-desc"></textarea></div>
+</div></div><div class="modal-foot"><button class="btn" onclick="closeModal('modal-presupuesto')">Cancelar</button><button class="btn btn-primary" onclick="crearPresupuesto()">Crear</button></div></div></div>
+
+<div class="modal-back" id="modal-costos"><div class="modal modal-wide"><div class="modal-head"><h2>💰 Costos por Categoría</h2><button class="close" onclick="closeModal('modal-costos')">×</button></div><div class="modal-body" id="cost-content"></div><div class="modal-foot"><button class="btn" onclick="closeModal('modal-costos')">Cerrar</button></div></div></div>
+
+
+<div class="modal-back" id="modal-documento">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📁 Nuevo Documento OneDrive</h2>
+      <button class="close" onclick="closeModal('modal-documento')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>Proyecto / OP</label>
+          <select id="doc-proyecto"></select>
+        </div>
+        <div class="form-field">
+          <label>Etapa</label>
+          <select id="doc-etapa">
+            <option value="Concepción">Concepción</option>
+            <option value="Planeamiento">Planeamiento</option>
+            <option value="Ejecución">Ejecución</option>
+            <option value="Cierre">Cierre</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Categoría</label>
+          <select id="doc-categoria">
+            <option value="Contrato">Contrato</option>
+            <option value="Cotización">Cotización</option>
+            <option value="Factura">Factura</option>
+            <option value="Acta">Acta</option>
+            <option value="Entregable">Entregable</option>
+            <option value="Cronograma">Cronograma</option>
+            <option value="Presupuesto">Presupuesto</option>
+            <option value="Evidencia">Evidencia</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Fecha</label>
+          <input id="doc-fecha" type="date">
+        </div>
+        <div class="form-field full">
+          <label>Nombre del Documento</label>
+          <input id="doc-nombre" placeholder="Ej. Contrato firmado, Acta de reunión, Factura 001">
+        </div>
+        <div class="form-field full">
+          <label>Enlace OneDrive</label>
+          <input id="doc-link" placeholder="https://...">
+        </div>
+        <div class="form-field">
+          <label>Usuario / Responsable</label>
+          <input id="doc-usuario" placeholder="Nombre del responsable">
+        </div>
+        <div class="form-field full">
+          <label>Descripción</label>
+          <textarea id="doc-desc" placeholder="Detalle o referencia del documento"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modal-documento')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarDocumento()">Guardar Documento</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-back" id="modal-editar-proyecto">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>✏️ Editar Proyecto</h2>
+      <button class="close" onclick="closeModal('modal-editar-proyecto')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ep-id">
+      <div class="form-grid">
+        <div class="form-field full"><label>Nombre del Proyecto</label><input id="ep-nombre"></div>
+        <div class="form-field"><label>Cliente</label><input id="ep-cliente"></div>
+        <div class="form-field"><label>RUC</label><input id="ep-ruc"></div>
+        <div class="form-field"><label>Comercial</label><input id="ep-comercial"></div>
+        <div class="form-field"><label>Número de OP</label><input id="ep-op"></div>
+        <div class="form-field"><label>Tipo de Cliente</label><select id="ep-tipo"><option>Privado</option><option>Gobierno</option></select></div>
+        <div class="form-field"><label>Tipo de Proyecto</label><select id="ep-tipo-proyecto">
+          <option value="Compra/Venta">Compra/Venta</option>
+          <option value="Proyecto">Proyecto</option>
+          <option value="Proyecto + Soporte">Proyecto + Soporte</option>
+          <option value="Soporte">Soporte</option>
+          <option value="Alquiler">Alquiler</option>
+          <option value="Consultoría">Consultoría</option>
+          <option value="Migración">Migración</option>
+        </select></div>
+        <div class="form-field"><label>Moneda</label><select id="ep-moneda"><option value="USD">USD</option><option value="PEN">PEN</option><option value="EUR">EUR</option></select></div>
+        <div class="form-field"><label>Costo Estimado</label><input id="ep-estimado" type="number" step="0.01"></div>
+        <div class="form-field"><label>Precio sin IGV</label><input id="ep-precio" type="number" step="0.01"></div>
+        <div class="form-field"><label>Fecha de Asignación</label><input id="ep-fecha" type="date"></div>
+        <div class="form-field full"><label>Contacto</label><input id="ep-contacto"></div>
+        <div class="form-field full"><label>Descripción</label><textarea id="ep-desc"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modal-editar-proyecto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarEdicionProyecto()">💾 Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-back" id="modal-duplicar-presupuesto">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📋 Duplicar Presupuesto</h2>
+      <button class="close" onclick="closeModal('modal-duplicar-presupuesto')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>OP / Proyecto destino</label>
+          <select id="dup-pres-proyecto"></select>
+        </div>
+        <div class="form-field full">
+          <label>Nombre del nuevo presupuesto</label>
+          <input id="dup-pres-nombre" placeholder="Ej. Presupuesto Copia / Presupuesto Q2">
+        </div>
+        <div class="form-field">
+          <label>Moneda</label>
+          <select id="dup-pres-moneda">
+            <option value="">Usar moneda del proyecto destino</option>
+            <option value="USD">USD</option>
+            <option value="PEN">PEN</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="budget-help" style="margin-top:14px;">
+        Se copiarán las categorías, subpartidas, costos, proveedor y OC del presupuesto seleccionado hacia la OP destino.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modal-duplicar-presupuesto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarDuplicarPresupuesto()">📋 Duplicar</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
